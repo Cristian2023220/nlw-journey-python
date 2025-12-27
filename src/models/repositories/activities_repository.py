@@ -19,10 +19,10 @@ class ActivitiesRepository:
                 activity_infos["occurs_at"],
                 activity_infos["trip_id"],
             )
-)
+        )
         self.__conn.commit()
 
-    def find_emails_from_trip(self, trip_id: str) -> List[Tuple]:
+    def find_activities_from_trip(self, trip_id: str) -> List[Tuple]:
         cursor = self.__conn.cursor()
         cursor.execute(
             '''

@@ -1,22 +1,23 @@
 from typing import Dict, List, Tuple
 from sqlite3 import Connection
 
+
 class ParticipantsRepository:
-    def __init__ (self, conn: Connection) -> None:
+    def __init__(self, conn: Connection) -> None:
         self.__conn = conn
 
     def registry_participant(self, participant_infos: Dict) -> None:
         cursor = self.__conn.cursor()
         cursor.execute(
             '''
-            INSERT INTO participants (id, name, emails_to_invite, trip_id)
-                   VALUES (?, ?, ?, ?, ?)
+            INSERT INTO participants (id, trip_id, emails_to_invite_id, name)
+                   VALUES (?, ?, ?, ?)
             ''',
             (
                 participant_infos["id"],
-                participant_infos["name"],
-                participant_infos["emails_to_invite"],
                 participant_infos["trip_id"],
+                participant_infos["emails_to_invite_id"],
+                participant_infos["name"]
             )
         )
         self.__conn.commit()
@@ -26,13 +27,14 @@ class ParticipantsRepository:
         cursor.execute(
             '''
             SELECT p.id, p.name, p.is_confirmed, e.email
-            from  participants as p
-            JOIN emails_to_invite as e ON e.id = p.emails.to_invite_id 
-            WHERE p.trip_id = ? ''', (trip_id,)
+            FROM participants as p
+            JOIN emails_to_invite as e ON e.id = p.emails_to_invite_id
+            WHERE p.trip_id = ?
+            ''', (trip_id,)
         )
         participants = cursor.fetchall()
         return participants
-    
+
     def update_participant_status(self, participant_id: str) -> None:
         cursor = self.__conn.cursor()
         cursor.execute(
